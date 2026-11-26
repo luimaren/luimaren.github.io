@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,17 +7,34 @@
 <meta name="description" content="Luis Martín Encinar: postdoctoral researcher at the Universidad de Valladolid working on machine-learning interatomic potentials, atomistic simulations and multiscale modelling of materials.">
 <!--
   HOW TO EDIT THIS SITE
-  - Publications live in the PUBS array inside the <script> at the bottom.
+  - The site is bilingual. Every text exists twice: one element with data-l="en" (English)
+    and one with data-l="es" (Spanish). When you change a text, change both.
+  - Publications live in the PUBS array inside the <script> at the bottom
+    (abs = English summary, abs_es = Spanish summary, venue_es = Spanish venue line if different).
   - Profile links (Scholar, ORCID, GitHub...) live in the LINKS array.
-  - News: search for "NEWS:". CV entries: copy any <div class="cv-row">...</div> line in its section.
+  - News: search for "NEWS:". CV entries: copy any <div class="cv-row">...</div> block in its section.
   - The photo is the file photo.jpg, next to index.html in the repository.
-  - GitHub Pages: upload this file as index.html to the repository <user>.github.io.
 -->
+<script>
+/* Pick the language before the page draws: saved choice first, then the browser language. */
+(function () {
+  var l = "en";
+  try {
+    var s = localStorage.getItem("lang");
+    if (s === "en" || s === "es") l = s;
+    else if ((navigator.language || "").toLowerCase().indexOf("es") === 0) l = "es";
+  } catch (e) {
+    if ((navigator.language || "").toLowerCase().indexOf("es") === 0) l = "es";
+  }
+  document.documentElement.setAttribute("data-lang", l);
+  document.documentElement.lang = l;
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,300;8..60,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: one centred reading column like al-folio, sticky top nav, four hash-routed views (about, research, publications, cv). */
+/* Layout idea: one centred reading column like al-folio, sticky top nav with an EN/ES switch, four hash-routed views (about, research, publications, cv). */
 :root {
   --bg: #fcfcfd;
   --surface: #f1f4f8;
@@ -58,6 +75,10 @@
   color-scheme: dark;
 }
 
+/* language: show only the elements of the chosen language */
+html[data-lang="en"] [data-l="es"],
+html[data-lang="es"] [data-l="en"] { display: none !important; }
+
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -90,10 +111,19 @@ img, canvas { max-width: 100%; display: block; }
 .brand b { font-weight: 600; }
 .brand span { font-weight: 300; }
 .brand:hover { text-decoration: none; }
+.nav-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .nav a { color: var(--muted); padding: 6px 10px; border-radius: 6px; font-size: 16px; }
 .nav a:hover { color: var(--ink); background: var(--surface); text-decoration: none; }
 .nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.lang-switch { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.lang-switch button {
+  font: inherit; font-size: 13px; font-weight: 600; letter-spacing: 0.03em;
+  padding: 5px 10px; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+}
+.lang-switch button + button { border-left: 1px solid var(--rule); }
+.lang-switch button:hover { color: var(--ink); background: var(--surface); }
+.lang-switch button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 
 /* ---------- page ---------- */
 main { max-width: var(--col); margin: 0 auto; padding: 40px 20px 24px; }
@@ -228,6 +258,11 @@ footer {
 @media (max-width: 720px) {
   body { font-size: 16.5px; }
   main { padding-top: 28px; }
+  .topbar-inner { padding-top: 6px; padding-bottom: 4px; row-gap: 2px; }
+  .nav-wrap { display: contents; }
+  .lang-switch { order: 2; }
+  .nav { order: 3; width: 100%; margin: 0 -8px; gap: 0; }
+  .nav a { padding: 6px 8px; font-size: 15px; }
   .hero-name { font-size: 36px; }
   .about-grid { grid-template-columns: 1fr; gap: 20px; }
   .profile { grid-template-columns: 130px 1fr; align-items: center; order: -1; }
@@ -248,47 +283,72 @@ footer {
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="#about"><b>Luis</b> <span>Martín Encinar</span></a>
-    <nav class="nav" aria-label="Main">
-      <a href="#about" data-view="about">about</a>
-      <a href="#research" data-view="research">research</a>
-      <a href="#publications" data-view="publications">publications</a>
-      <a href="#cv" data-view="cv">cv</a>
-    </nav>
+    <div class="nav-wrap">
+      <nav class="nav" aria-label="Main">
+        <a href="#about" data-view="about"><span data-l="en">about</span><span data-l="es">sobre mí</span></a>
+        <a href="#research" data-view="research"><span data-l="en">research</span><span data-l="es">investigación</span></a>
+        <a href="#publications" data-view="publications"><span data-l="en">publications</span><span data-l="es">publicaciones</span></a>
+        <a href="#cv" data-view="cv">cv</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / Idioma">
+        <button type="button" data-set-lang="en" aria-pressed="true" title="English">EN</button>
+        <button type="button" data-set-lang="es" aria-pressed="false" title="Español">ES</button>
+      </div>
+    </div>
   </div>
 </header>
 
 <main>
 
-<!-- =================== ABOUT =================== -->
+<!-- =================== ABOUT / SOBRE MÍ =================== -->
 <section class="view" id="view-about" data-name="about">
   <h1 class="hero-name"><b>Luis</b> <span>Martín Encinar</span></h1>
-  <p class="tagline">Atomistic simulations · Machine learning · Multiscale modelling</p>
+  <p class="tagline" data-l="en">Atomistic simulations · Machine learning · Multiscale modelling</p>
+  <p class="tagline" data-l="es">Simulaciones atomísticas · Aprendizaje automático · Modelado multiescala</p>
 
   <div class="about-grid">
     <div>
-      <p>I am a postdoctoral researcher in the <a href="https://nanoestructuras.uva.es/">Nanostructures Physics Group</a> at the Universidad de Valladolid (Spain). I work in computational materials science, combining first-principles calculations, molecular dynamics and machine learning to understand materials at the atomic scale and to make their simulation faster and more predictive.</p>
-      <p>My current and recent work covers three lines:</p>
-      <ul class="focus">
+      <p data-l="en">I am a postdoctoral researcher in the <a href="https://nanoestructuras.uva.es/">Nanostructures Physics Group</a> at the Universidad de Valladolid (Spain). I work in computational materials science, combining first-principles calculations, molecular dynamics and machine learning to understand materials at the atomic scale and to make their simulation faster and more predictive.</p>
+      <p data-l="es">Soy investigador postdoctoral en el <a href="https://nanoestructuras.uva.es/">Grupo de Física de Nanoestructuras</a> de la Universidad de Valladolid. Trabajo en ciencia de materiales computacional: combino cálculos de primeros principios, dinámica molecular y aprendizaje automático para entender los materiales a escala atómica y hacer sus simulaciones más rápidas y predictivas.</p>
+
+      <p data-l="en">My current and recent work covers three lines:</p>
+      <p data-l="es">Mi trabajo actual y reciente sigue tres líneas:</p>
+
+      <ul class="focus" data-l="en">
         <li><strong>Machine-learning interatomic potentials for hydrogen storage.</strong> Fine-tuning and validating universal MLIPs against DFT for transition-metal-doped carbon materials, and running large-scale molecular dynamics of hydrogen adsorption and desorption.</li>
         <li><strong>Ge heteroepitaxy on Si.</strong> Atom-by-atom simulations of surface diffusion, Si–Ge intermixing, strain relaxation and the nucleation of misfit dislocations during growth.</li>
         <li><strong>Deep learning for continuum models.</strong> Convolutional neural networks that replace costly elasticity solvers in simulations of strained-film morphology, keeping finite-element accuracy over long time scales.</li>
       </ul>
+      <ul class="focus" data-l="es">
+        <li><strong>Potenciales interatómicos de aprendizaje automático para almacenar hidrógeno.</strong> Ajuste fino y validación frente a DFT de MLIPs universales para materiales de carbono dopados con metales de transición, y dinámica molecular a gran escala de la adsorción y desorción de hidrógeno.</li>
+        <li><strong>Heteroepitaxia de Ge sobre Si.</strong> Simulaciones átomo a átomo de la difusión superficial, la intermezcla Si–Ge, la relajación de la tensión y la nucleación de dislocaciones de desajuste durante el crecimiento.</li>
+        <li><strong>Aprendizaje profundo para modelos continuos.</strong> Redes neuronales convolucionales que sustituyen a costosos solvers elásticos en simulaciones de la morfología de capas tensionadas, manteniendo la precisión de los elementos finitos en escalas de tiempo largas.</li>
+      </ul>
 
-      <h2 class="section">Short bio</h2>
-      <p>I received my PhD in Physics from the Universidad de Valladolid in June 2025, with Cum Laude and International Doctorate mentions. My thesis, <a href="https://uvadoc.uva.es/handle/10324/76343"><em>Multiscale modelling of Ge heteroepitaxy on Si</em></a>, was supervised by Luis A. Marqués and Lourdes Pelaz in the <a href="https://www.ele.uva.es/~mmm/">Multiscale Materials Modeling group</a>. In 2023 I spent six months as a visiting PhD student at the Università di Milano-Bicocca (Italy) with Francesco Montalenti, developing neural-network models for the growth of strained films.</p>
-      <p>Before my PhD I graduated in Physics at Valladolid (2018) and completed an MSc in Nuclear Physics at the Universidad Complutense de Madrid (2019), with a master's thesis on energy transport in optimized stellarators supervised at CIEMAT. Since October 2025 I work on hydrogen storage materials with machine-learning interatomic potentials.</p>
-      <p class="open-to">I am open to <strong>postdoctoral</strong> and <strong>industrial R&amp;D</strong> opportunities in computational materials science and machine learning for materials. Feel free to get in touch.</p>
+      <h2 class="section"><span data-l="en">Short bio</span><span data-l="es">Biografía breve</span></h2>
+      <p data-l="en">I received my PhD in Physics from the Universidad de Valladolid in June 2025, with Cum Laude and International Doctorate mentions. My thesis, <a href="https://uvadoc.uva.es/handle/10324/76343"><em>Multiscale modelling of Ge heteroepitaxy on Si</em></a>, was supervised by Luis A. Marqués and Lourdes Pelaz in the <a href="https://www.ele.uva.es/~mmm/">Multiscale Materials Modeling group</a>. In 2023 I spent six months as a visiting PhD student at the Università di Milano-Bicocca (Italy) with Francesco Montalenti, developing neural-network models for the growth of strained films.</p>
+      <p data-l="es">Me doctoré en Física por la Universidad de Valladolid en junio de 2025, con las menciones Cum Laude e Internacional. Mi tesis, <a href="https://uvadoc.uva.es/handle/10324/76343"><em>Multiscale modelling of Ge heteroepitaxy on Si</em></a>, la dirigieron Luis A. Marqués y Lourdes Pelaz en el <a href="https://www.ele.uva.es/~mmm/">grupo Multiscale Materials Modeling</a>. En 2023 pasé seis meses como doctorando visitante en la Università di Milano-Bicocca (Italia) con Francesco Montalenti, desarrollando modelos de redes neuronales para el crecimiento de capas tensionadas.</p>
+      <p data-l="en">Before my PhD I graduated in Physics at Valladolid (2018) and completed an MSc in Nuclear Physics at the Universidad Complutense de Madrid (2019), with a master's thesis on energy transport in optimized stellarators supervised at CIEMAT. Since October 2025 I work on hydrogen storage materials with machine-learning interatomic potentials.</p>
+      <p data-l="es">Antes del doctorado me gradué en Física en Valladolid (2018) y cursé el Máster en Física Nuclear en la Universidad Complutense de Madrid (2019), con un trabajo de fin de máster sobre transporte de energía en stellarators optimizados dirigido en el CIEMAT. Desde octubre de 2025 trabajo en materiales para almacenar hidrógeno con potenciales interatómicos de aprendizaje automático.</p>
+      <p class="open-to" data-l="en">I am open to <strong>postdoctoral</strong> and <strong>industrial R&amp;D</strong> opportunities in computational materials science and machine learning for materials. Feel free to get in touch.</p>
+      <p class="open-to" data-l="es">Estoy abierto a oportunidades <strong>postdoctorales</strong> y de <strong>I+D en la industria</strong> en ciencia de materiales computacional y aprendizaje automático para materiales. No dudes en escribirme.</p>
     </div>
 
     <aside class="profile" aria-label="Profile">
       <div class="profile-pic">
-        <img src="photo.jpg" alt="Portrait of Luis Martín Encinar" width="560" height="560">
+        <img src="photo.jpg" alt="Luis Martín Encinar" width="560" height="560">
       </div>
-      <div class="profile-cap">
+      <div class="profile-cap" data-l="en">
         <strong>Postdoctoral researcher</strong><br>
         Nanostructures Physics Group<br>
         Dept. of Theoretical, Atomic and Optical Physics<br>
         Universidad de Valladolid, Spain
+      </div>
+      <div class="profile-cap" data-l="es">
+        <strong>Investigador postdoctoral</strong><br>
+        Grupo de Física de Nanoestructuras<br>
+        Dpto. de Física Teórica, Atómica y Óptica<br>
+        Universidad de Valladolid, España
       </div>
       <div class="profile-ids">
         <a href="https://scholar.google.com/citations?user=UXSOlDgAAAAJ&amp;hl=en">Scholar</a>
@@ -299,179 +359,339 @@ footer {
     </aside>
   </div>
 
-  <h2 class="section">News</h2>
-  <!-- NEWS: to add an item, copy one <tr>...</tr> line and paste it at the top of the list -->
+  <h2 class="section"><span data-l="en">News</span><span data-l="es">Noticias</span></h2>
+  <!-- NEWS: to add an item, copy one <tr>...</tr> block and paste it at the top of the list (English and Spanish text inside) -->
   <table class="news">
     <tbody>
-      <tr><th scope="row">May 2026</th><td>Poster at <a href="https://phantomsfoundation.com/AI4AM/2026/Abstracts/AI4AM2026_Martin_Encinar_Luis_131.pdf">AI4AM 2026</a> (Madrid) on modelling hydrogen storage on 2D carbon platforms with universal MLIPs.</td></tr>
-      <tr><th scope="row">Apr 2026</th><td>Poster at the 4th General Meeting of <a href="https://cost-cosy.eu/">COST Action CA21101 (COSY)</a> in Madrid. I joined the Action in January 2026.</td></tr>
-      <tr><th scope="row">Oct 2025</th><td>Started as a postdoctoral researcher in the Nanostructures Physics Group (Universidad de Valladolid), working on hydrogen storage with machine-learning interatomic potentials.</td></tr>
-      <tr><th scope="row">Sep 2025</th><td>Our atomistic study of how misfit dislocations form during Ge epitaxy on Si is out in <a href="https://doi.org/10.1016/j.apsusc.2025.164547"><em>Applied Surface Science</em></a>.</td></tr>
-      <tr><th scope="row">Jun 2025</th><td>PhD defended at the Universidad de Valladolid, with Cum Laude and International Doctorate mentions.</td></tr>
-      <tr><th scope="row">Feb 2025</th><td>Paper on the prediction performance of a CNN for the surface elastic energy of strained films published in <a href="https://doi.org/10.1016/j.commatsci.2024.113657"><em>Computational Materials Science</em></a>.</td></tr>
-      <tr><th scope="row">Aug 2024</th><td>Deep learning accelerates simulations of strained-film growth with FEM accuracy: new paper in <a href="https://doi.org/10.1063/5.0221363"><em>APL Machine Learning</em></a>.</td></tr>
-      <tr><th scope="row">Jul 2024</th><td>Oral talk at <a href="https://phantomsfoundation.com/AI4AM/2024/Abstracts/AI4AM2024_Martin-Encinar_Luis_5.pdf">AI4AM 2024</a> (Barcelona) on deep learning of the surface elastic chemical potential.</td></tr>
-      <tr><th scope="row">May 2024</th><td>Oral talk at the E-MRS 2024 Spring Meeting (Strasbourg).</td></tr>
-      <tr><th scope="row">Apr 2023</th><td>Started a six-month research stay at the Università di Milano-Bicocca with Prof. Francesco Montalenti.</td></tr>
+      <tr><th scope="row"><span data-l="en">Nov 2026</span><span data-l="es">nov. 2026</span></th><td>
+        <span data-l="en">Released <a href="https://doi.org/10.5281/zenodo.24516295">2d-mlip-workflows</a> (v0.1.0) on Zenodo and <a href="https://github.com/luimaren/2d-mlip-workflows">GitHub</a>: workflows and a curated DFT dataset for fine-tuning universal MLIPs on 2D carbon materials.</span>
+        <span data-l="es">Publicado <a href="https://doi.org/10.5281/zenodo.24516295">2d-mlip-workflows</a> (v0.1.0) en Zenodo y <a href="https://github.com/luimaren/2d-mlip-workflows">GitHub</a>: workflows y un dataset DFT curado para ajustar MLIPs universales a materiales de carbono 2D.</span></td></tr>
+      <tr><th scope="row"><span data-l="en">May 2026</span><span data-l="es">mayo 2026</span></th><td>
+        <span data-l="en">Poster at <a href="https://phantomsfoundation.com/AI4AM/2026/Abstracts/AI4AM2026_Martin_Encinar_Luis_131.pdf">AI4AM 2026</a> (Madrid) on modelling hydrogen storage on 2D carbon platforms with universal MLIPs.</span>
+        <span data-l="es">Póster en <a href="https://phantomsfoundation.com/AI4AM/2026/Abstracts/AI4AM2026_Martin_Encinar_Luis_131.pdf">AI4AM 2026</a> (Madrid) sobre el modelado del almacenamiento de hidrógeno en plataformas de carbono 2D con MLIPs universales.</span></td></tr>
+      <tr><th scope="row"><span data-l="en">Apr 2026</span><span data-l="es">abr. 2026</span></th><td>
+        <span data-l="en">Poster at the 4th General Meeting of <a href="https://cost-cosy.eu/">COST Action CA21101 (COSY)</a> in Madrid. I joined the Action in January 2026.</span>
+        <span data-l="es">Póster en la 4.ª reunión general de la <a href="https://cost-cosy.eu/">Acción COST CA21101 (COSY)</a> en Madrid. Me uní a la Acción en enero de 2026.</span></td></tr>
+      <tr><th scope="row"><span data-l="en">Oct 2025</span><span data-l="es">oct. 2025</span></th><td>
+        <span data-l="en">Started as a postdoctoral researcher in the Nanostructures Physics Group (Universidad de Valladolid), working on hydrogen storage with machine-learning interatomic potentials.</span>
+        <span data-l="es">Empiezo como investigador postdoctoral en el Grupo de Física de Nanoestructuras (Universidad de Valladolid), trabajando en almacenamiento de hidrógeno con potenciales interatómicos de aprendizaje automático.</span></td></tr>
+      <tr><th scope="row"><span data-l="en">Sep 2025</span><span data-l="es">sep. 2025</span></th><td>
+        <span data-l="en">Our atomistic study of how misfit dislocations form during Ge epitaxy on Si is out in <a href="https://doi.org/10.1016/j.apsusc.2025.164547"><em>Applied Surface Science</em></a>.</span>
+        <span data-l="es">Publicado en <a href="https://doi.org/10.1016/j.apsusc.2025.164547"><em>Applied Surface Science</em></a> nuestro estudio atomístico sobre cómo se forman las dislocaciones de desajuste durante la epitaxia de Ge sobre Si.</span></td></tr>
+      <tr><th scope="row"><span data-l="en">Jun 2025</span><span data-l="es">jun. 2025</span></th><td>
+        <span data-l="en">PhD defended at the Universidad de Valladolid, with Cum Laude and International Doctorate mentions.</span>
+        <span data-l="es">Defiendo la tesis doctoral en la Universidad de Valladolid, con las menciones Cum Laude e Internacional.</span></td></tr>
+      <tr><th scope="row"><span data-l="en">Feb 2025</span><span data-l="es">feb. 2025</span></th><td>
+        <span data-l="en">Paper on the prediction performance of a CNN for the surface elastic energy of strained films published in <a href="https://doi.org/10.1016/j.commatsci.2024.113657"><em>Computational Materials Science</em></a>.</span>
+        <span data-l="es">Publicado en <a href="https://doi.org/10.1016/j.commatsci.2024.113657"><em>Computational Materials Science</em></a> el artículo sobre la capacidad predictiva de una CNN para la energía elástica superficial de capas tensionadas.</span></td></tr>
+      <tr><th scope="row"><span data-l="en">Aug 2024</span><span data-l="es">ago. 2024</span></th><td>
+        <span data-l="en">Deep learning accelerates simulations of strained-film growth with FEM accuracy: new paper in <a href="https://doi.org/10.1063/5.0221363"><em>APL Machine Learning</em></a>.</span>
+        <span data-l="es">El aprendizaje profundo acelera las simulaciones del crecimiento de capas tensionadas con precisión de elementos finitos: nuevo artículo en <a href="https://doi.org/10.1063/5.0221363"><em>APL Machine Learning</em></a>.</span></td></tr>
+      <tr><th scope="row"><span data-l="en">Jul 2024</span><span data-l="es">jul. 2024</span></th><td>
+        <span data-l="en">Oral talk at <a href="https://phantomsfoundation.com/AI4AM/2024/Abstracts/AI4AM2024_Martin-Encinar_Luis_5.pdf">AI4AM 2024</a> (Barcelona) on deep learning of the surface elastic chemical potential.</span>
+        <span data-l="es">Charla oral en <a href="https://phantomsfoundation.com/AI4AM/2024/Abstracts/AI4AM2024_Martin-Encinar_Luis_5.pdf">AI4AM 2024</a> (Barcelona) sobre aprendizaje profundo del potencial químico elástico superficial.</span></td></tr>
+      <tr><th scope="row"><span data-l="en">May 2024</span><span data-l="es">mayo 2024</span></th><td>
+        <span data-l="en">Oral talk at the E-MRS 2024 Spring Meeting (Strasbourg).</span>
+        <span data-l="es">Charla oral en el E-MRS 2024 Spring Meeting (Estrasburgo).</span></td></tr>
+      <tr><th scope="row"><span data-l="en">Apr 2023</span><span data-l="es">abr. 2023</span></th><td>
+        <span data-l="en">Started a six-month research stay at the Università di Milano-Bicocca with Prof. Francesco Montalenti.</span>
+        <span data-l="es">Empiezo una estancia de investigación de seis meses en la Università di Milano-Bicocca con el profesor Francesco Montalenti.</span></td></tr>
     </tbody>
   </table>
 
-  <h2 class="section"><a href="#publications">Selected publications</a></h2>
+  <h2 class="section"><a href="#publications"><span data-l="en">Selected publications</span><span data-l="es">Publicaciones destacadas</span></a></h2>
   <ol class="pubs" id="selected-pubs"></ol>
 
-  <h2 class="section">Contact</h2>
-  <p>Email me at <span class="email-text">luis.martin.encinar@uva.es</span>. I am happy to discuss collaborations, positions and anything related to atomistic modelling and machine learning for materials.</p>
+  <h2 class="section"><span data-l="en">Contact</span><span data-l="es">Contacto</span></h2>
+  <p data-l="en">Email me at <span class="email-text">luis.martin.encinar@uva.es</span>. I am happy to discuss collaborations, positions and anything related to atomistic modelling and machine learning for materials.</p>
+  <p data-l="es">Escríbeme a <span class="email-text">luis.martin.encinar@uva.es</span>. Estaré encantado de hablar de colaboraciones, puestos y cualquier tema de modelado atomístico y aprendizaje automático para materiales.</p>
   <div class="links" id="links"></div>
 </section>
 
-<!-- =================== RESEARCH =================== -->
+<!-- =================== RESEARCH / INVESTIGACIÓN =================== -->
 <section class="view" id="view-research" data-name="research" hidden>
-  <h1 class="page-title">Research</h1>
-  <p class="page-lede">I build simulation workflows that connect scales: first-principles data train fast models, atomistic simulations reveal mechanisms, and machine learning lets larger models reach realistic sizes and times.</p>
+  <h1 class="page-title"><span data-l="en">Research</span><span data-l="es">Investigación</span></h1>
+  <p class="page-lede" data-l="en">I build simulation workflows that connect scales: first-principles data train fast models, atomistic simulations reveal mechanisms, and machine learning lets larger models reach realistic sizes and times.</p>
+  <p class="page-lede" data-l="es">Desarrollo flujos de simulación que conectan escalas: los datos de primeros principios entrenan modelos rápidos, las simulaciones atomísticas revelan los mecanismos y el aprendizaje automático permite que modelos más grandes alcancen tamaños y tiempos realistas.</p>
 
   <article class="topic">
-    <div class="topic-head"><h3>Machine-learning potentials for hydrogen storage</h3><span class="period now">2025 – now</span></div>
+    <div class="topic-head">
+      <h3><span data-l="en">Machine-learning potentials for hydrogen storage</span><span data-l="es">Potenciales de aprendizaje automático para almacenar hidrógeno</span></h3>
+      <span class="period now"><span data-l="en">2025 – now</span><span data-l="es">2025 – actualidad</span></span>
+    </div>
     <canvas class="topic-fig" data-motif="hydrogen" data-seed="9" aria-hidden="true"></canvas>
-    <p class="topic-fig-cap">Sketch: a carbon layer (grey) doped with transition-metal atoms (amber) that bind hydrogen molecules (blue).</p>
-    <p>Storing hydrogen safely and densely is one of the bottlenecks of a hydrogen economy. Carbon materials doped with transition metals can bind hydrogen at useful energies, but simulating adsorption and desorption at realistic temperatures and pressures is out of reach of DFT alone.</p>
-    <p>I fine-tune and validate universal machine-learning interatomic potentials for these systems. The work involves generating and curating large DFT and ab initio MD datasets (defective structures, adsorption configurations and out-of-equilibrium geometries), benchmarking frameworks such as MACE, NequIP and UPET against DFT, and running large-scale molecular dynamics of hydrogen uptake and release.</p>
-    <p class="related">Related: <a href="#publications" data-pub="prep-umlip">manuscript in preparation</a> · <a href="https://phantomsfoundation.com/AI4AM/2026/Abstracts/AI4AM2026_Martin_Encinar_Luis_131.pdf">AI4AM 2026 poster</a></p>
+    <p class="topic-fig-cap" data-l="en">Sketch: a carbon layer (grey) doped with transition-metal atoms (amber) that bind hydrogen molecules (blue).</p>
+    <p class="topic-fig-cap" data-l="es">Esquema: una lámina de carbono (gris) dopada con átomos de metales de transición (ámbar) que retienen moléculas de hidrógeno (azul).</p>
+    <p data-l="en">Storing hydrogen safely and densely is one of the bottlenecks of a hydrogen economy. Carbon materials doped with transition metals can bind hydrogen at useful energies, but simulating adsorption and desorption at realistic temperatures and pressures is out of reach of DFT alone.</p>
+    <p data-l="es">Almacenar hidrógeno de forma segura y densa es uno de los cuellos de botella de una economía del hidrógeno. Los materiales de carbono dopados con metales de transición pueden retener hidrógeno con energías útiles, pero simular su adsorción y desorción a temperaturas y presiones realistas está fuera del alcance de la DFT por sí sola.</p>
+    <p data-l="en">I fine-tune and validate universal machine-learning interatomic potentials for these systems, starting with boron-graphdiyne. The work involves generating and curating large DFT and ab initio MD datasets (defective structures, adsorption configurations and out-of-equilibrium geometries), benchmarking frameworks such as MACE, NequIP and UPET against DFT, and running large-scale molecular dynamics of hydrogen uptake and release. The workflows and the curated dataset are openly available.</p>
+    <p data-l="es">Ajusto y valido potenciales interatómicos universales de aprendizaje automático para estos sistemas, empezando por el grafodiino de boro. El trabajo incluye generar y curar grandes conjuntos de datos DFT y de dinámica molecular ab initio (estructuras con defectos, configuraciones de adsorción y geometrías fuera del equilibrio), comparar frente a DFT entornos como MACE, NequIP y UPET, y lanzar dinámica molecular a gran escala de la captación y liberación de hidrógeno. Los workflows y el dataset curado están disponibles en abierto.</p>
+    <p class="related"><span data-l="en">Related:</span><span data-l="es">Relacionado:</span>
+      <a href="#publications" data-pub="zenodo2026">2d-mlip-workflows (Zenodo)</a> ·
+      <a href="#publications" data-pub="prep-umlip"><span data-l="en">manuscript in preparation</span><span data-l="es">manuscrito en preparación</span></a> ·
+      <a href="https://phantomsfoundation.com/AI4AM/2026/Abstracts/AI4AM2026_Martin_Encinar_Luis_131.pdf"><span data-l="en">AI4AM 2026 poster</span><span data-l="es">póster en AI4AM 2026</span></a></p>
   </article>
 
   <article class="topic">
-    <div class="topic-head"><h3>Ge heteroepitaxy on Si, atom by atom</h3><span class="period">2019 – 2025</span></div>
+    <div class="topic-head">
+      <h3><span data-l="en">Ge heteroepitaxy on Si, atom by atom</span><span data-l="es">Heteroepitaxia de Ge sobre Si, átomo a átomo</span></h3>
+      <span class="period">2019 – 2025</span>
+    </div>
     <canvas class="topic-fig" data-motif="dislocation" data-seed="3" aria-hidden="true"></canvas>
-    <p class="topic-fig-cap">Sketch: a Ge film (amber) on Si (grey). The film has one column less than the substrate, so a misfit dislocation (⊥) relaxes the 4% lattice mismatch.</p>
-    <p>Ge and high-Ge SiGe layers grown on Si are key to modern CMOS and silicon photonics, but the 4% lattice mismatch between both materials drives intermixing, surface roughening and, beyond a critical thickness, the formation of misfit dislocations. I used classical molecular dynamics, benchmarked against experiments and ab initio calculations, to follow these processes atom by atom.</p>
-    <p>Full-process deposition simulations gave the key growth parameters: intermixing, surface roughness, critical thickness, layer completion and stress relaxation, which I turned into effective parameters for higher-level growth models. Targeted simulations then showed that dislocations nucleate in low-density amorphous pockets below surface valleys, which reorganize into half-loops whose threading arms follow the surface morphology.</p>
-    <p class="related">Related: <a href="#publications" data-pub="apsusc2025">Appl. Surf. Sci. 2025</a> · <a href="#publications" data-pub="ats2023">Adv. Theory Simul. 2023</a> · <a href="#publications" data-pub="cde2023md">CDE 2023</a> · <a href="#publications" data-pub="cde2018">CDE 2018</a></p>
+    <p class="topic-fig-cap" data-l="en">Sketch: a Ge film (amber) on Si (grey). The film has one column less than the substrate, so a misfit dislocation (⊥) relaxes the 4% lattice mismatch.</p>
+    <p class="topic-fig-cap" data-l="es">Esquema: una capa de Ge (ámbar) sobre Si (gris). La capa tiene una columna menos que el sustrato, así que una dislocación de desajuste (⊥) relaja el desajuste de red del 4 %.</p>
+    <p data-l="en">Ge and high-Ge SiGe layers grown on Si are key to modern CMOS and silicon photonics, but the 4% lattice mismatch between both materials drives intermixing, surface roughening and, beyond a critical thickness, the formation of misfit dislocations. I used classical molecular dynamics, benchmarked against experiments and ab initio calculations, to follow these processes atom by atom.</p>
+    <p data-l="es">Las capas de Ge y de SiGe rico en Ge crecidas sobre Si son clave para la tecnología CMOS moderna y la fotónica de silicio, pero el desajuste de red del 4 % entre ambos materiales provoca intermezcla, rugosidad superficial y, por encima de un espesor crítico, la formación de dislocaciones de desajuste. Usé dinámica molecular clásica, contrastada con experimentos y cálculos ab initio, para seguir estos procesos átomo a átomo.</p>
+    <p data-l="en">Full-process deposition simulations gave the key growth parameters: intermixing, surface roughness, critical thickness, layer completion and stress relaxation, which I turned into effective parameters for higher-level growth models. Targeted simulations then showed that dislocations nucleate in low-density amorphous pockets below surface valleys, which reorganize into half-loops whose threading arms follow the surface morphology.</p>
+    <p data-l="es">Las simulaciones del proceso de depósito completo dieron los parámetros clave del crecimiento: intermezcla, rugosidad superficial, espesor crítico, completado de capas y relajación de la tensión, que convertí en parámetros efectivos para modelos de crecimiento de mayor nivel. Simulaciones específicas mostraron después que las dislocaciones nacen en bolsas amorfas de baja densidad bajo los valles de la superficie, que se reorganizan en semibucles cuyos brazos siguen la morfología superficial.</p>
+    <p class="related"><span data-l="en">Related:</span><span data-l="es">Relacionado:</span>
+      <a href="#publications" data-pub="apsusc2025">Appl. Surf. Sci. 2025</a> · <a href="#publications" data-pub="ats2023">Adv. Theory Simul. 2023</a> · <a href="#publications" data-pub="cde2023md">CDE 2023</a> · <a href="#publications" data-pub="cde2018">CDE 2018</a></p>
   </article>
 
   <article class="topic">
-    <div class="topic-head"><h3>Deep learning for strained-film growth</h3><span class="period">2023 – 2025</span></div>
+    <div class="topic-head">
+      <h3><span data-l="en">Deep learning for strained-film growth</span><span data-l="es">Aprendizaje profundo para el crecimiento de capas tensionadas</span></h3>
+      <span class="period">2023 – 2025</span>
+    </div>
     <canvas class="topic-fig" data-motif="cnn" data-seed="11" aria-hidden="true"></canvas>
-    <p class="topic-fig-cap">Sketch: a film profile h(x) (bottom) and the surface elastic energy density the network predicts from it (top line).</p>
-    <p>Continuum models of strained-film growth need the elastic energy at the film surface at every time step, and computing it with finite elements dominates the cost. During my stay at Milano-Bicocca I designed and trained convolutional neural networks in PyTorch that map a surface profile directly to its elastic energy density.</p>
-    <p>We quantified how prediction accuracy depends on the training data and on the features of the profiles, and plugged the network into surface-diffusion simulations of island formation and coarsening, keeping finite-element accuracy over long time scales and large domains. The training datasets are openly available on Materials Cloud.</p>
-    <p class="related">Related: <a href="#publications" data-pub="cms2025">Comput. Mater. Sci. 2025</a> · <a href="#publications" data-pub="aplml2024">APL Mach. Learn. 2024</a> · <a href="#publications" data-pub="mc2024a">datasets</a></p>
+    <p class="topic-fig-cap" data-l="en">Sketch: a film profile h(x) (bottom) and the surface elastic energy density the network predicts from it (top line).</p>
+    <p class="topic-fig-cap" data-l="es">Esquema: un perfil de capa h(x) (abajo) y la densidad de energía elástica superficial que la red predice a partir de él (línea superior).</p>
+    <p data-l="en">Continuum models of strained-film growth need the elastic energy at the film surface at every time step, and computing it with finite elements dominates the cost. During my stay at Milano-Bicocca I designed and trained convolutional neural networks in PyTorch that map a surface profile directly to its elastic energy density.</p>
+    <p data-l="es">Los modelos continuos de crecimiento de capas tensionadas necesitan la energía elástica en la superficie de la capa en cada paso de tiempo, y calcularla con elementos finitos domina el coste. Durante mi estancia en Milano-Bicocca diseñé y entrené en PyTorch redes neuronales convolucionales que transforman directamente un perfil de superficie en su densidad de energía elástica.</p>
+    <p data-l="en">We quantified how prediction accuracy depends on the training data and on the features of the profiles, and plugged the network into surface-diffusion simulations of island formation and coarsening, keeping finite-element accuracy over long time scales and large domains. The training datasets are openly available on Materials Cloud.</p>
+    <p data-l="es">Cuantificamos cómo depende la precisión de los datos de entrenamiento y de las características de los perfiles, e integramos la red en simulaciones de difusión superficial de formación y engrosamiento de islas, manteniendo la precisión de los elementos finitos en escalas de tiempo largas y dominios grandes. Los datos de entrenamiento están disponibles en abierto en Materials Cloud.</p>
+    <p class="related"><span data-l="en">Related:</span><span data-l="es">Relacionado:</span>
+      <a href="#publications" data-pub="cms2025">Comput. Mater. Sci. 2025</a> · <a href="#publications" data-pub="aplml2024">APL Mach. Learn. 2024</a> · <a href="#publications" data-pub="mc2024a">datasets</a></p>
   </article>
 
   <article class="topic">
-    <div class="topic-head"><h3>Defects in silicon and SiC</h3><span class="period">2021 – 2023</span></div>
+    <div class="topic-head">
+      <h3><span data-l="en">Defects in silicon and SiC</span><span data-l="es">Defectos en silicio y SiC</span></h3>
+      <span class="period">2021 – 2023</span>
+    </div>
     <canvas class="topic-fig" data-motif="cluster" data-seed="5" aria-hidden="true"></canvas>
-    <p class="topic-fig-cap">Sketch: phosphorus atoms (blue) surrounding vacancies (dashed) in the Si lattice.</p>
-    <p>Dopant–vacancy complexes control dopant activation in aggressively scaled silicon devices. With first-principles calculations we characterized P<sub>n</sub>V<sub>m</sub> clusters through their formation energies, dipole moments and local vibrational modes. Within a project on high-energy irradiation of semiconductors, I also studied the damage generated by low-energy collective collisions in SiC with molecular dynamics.</p>
-    <p class="related">Related: <a href="#publications" data-pub="cde2023pv">CDE 2023</a> · IBMM 2022 poster</p>
+    <p class="topic-fig-cap" data-l="en">Sketch: phosphorus atoms (blue) surrounding vacancies (dashed) in the Si lattice.</p>
+    <p class="topic-fig-cap" data-l="es">Esquema: átomos de fósforo (azul) alrededor de vacantes (discontinuas) en la red de Si.</p>
+    <p data-l="en">Dopant–vacancy complexes control dopant activation in aggressively scaled silicon devices. With first-principles calculations we characterized P<sub>n</sub>V<sub>m</sub> clusters through their formation energies, dipole moments and local vibrational modes. Within a project on high-energy irradiation of semiconductors, I also studied the damage generated by low-energy collective collisions in SiC with molecular dynamics.</p>
+    <p data-l="es">Los complejos dopante–vacante controlan la activación de los dopantes en dispositivos de silicio muy escalados. Con cálculos de primeros principios caracterizamos clusters P<sub>n</sub>V<sub>m</sub> mediante sus energías de formación, momentos dipolares y modos vibracionales locales. Dentro de un proyecto sobre irradiación de semiconductores a alta energía, también estudié con dinámica molecular el daño generado por colisiones colectivas de baja energía en SiC.</p>
+    <p class="related"><span data-l="en">Related:</span><span data-l="es">Relacionado:</span>
+      <a href="#publications" data-pub="cde2023pv">CDE 2023</a> · <span data-l="en">IBMM 2022 poster</span><span data-l="es">póster en IBMM 2022</span></p>
   </article>
 
-  <h2 class="section">Methods and tools</h2>
+  <h2 class="section"><span data-l="en">Methods and tools</span><span data-l="es">Métodos y herramientas</span></h2>
   <div class="tools">
-    <div class="tool-row"><span>Electronic structure</span><div class="chips"><span class="chip">VASP</span><span class="chip">Quantum ESPRESSO</span><span class="chip">DFT and ab initio MD</span></div></div>
-    <div class="tool-row"><span>Atomistic simulation</span><div class="chips"><span class="chip">LAMMPS</span><span class="chip">ASE</span><span class="chip">Atomsk</span><span class="chip">Empirical potentials</span></div></div>
-    <div class="tool-row"><span>Machine learning</span><div class="chips"><span class="chip">PyTorch</span><span class="chip">MACE</span><span class="chip">NequIP</span><span class="chip">UPET</span><span class="chip">CNN surrogates</span></div></div>
-    <div class="tool-row"><span>Programming</span><div class="chips"><span class="chip">Python</span><span class="chip">C++</span><span class="chip">MATLAB</span><span class="chip">Bash / Linux</span><span class="chip">Git</span><span class="chip">Jupyter</span></div></div>
-    <div class="tool-row"><span>Visualization</span><div class="chips"><span class="chip">OVITO</span><span class="chip">ParaView</span><span class="chip">VESTA</span><span class="chip">Inkscape</span></div></div>
-    <div class="tool-row"><span>Computing</span><div class="chips"><span class="chip">HPC (MareNostrum 5, MeluXina)</span><span class="chip">Google Cloud / Colab</span></div></div>
+    <div class="tool-row"><span><span data-l="en">Electronic structure</span><span data-l="es">Estructura electrónica</span></span><div class="chips"><span class="chip">VASP</span><span class="chip">Quantum ESPRESSO</span><span class="chip"><span data-l="en">DFT and ab initio MD</span><span data-l="es">DFT y MD ab initio</span></span></div></div>
+    <div class="tool-row"><span><span data-l="en">Atomistic simulation</span><span data-l="es">Simulación atomística</span></span><div class="chips"><span class="chip">LAMMPS</span><span class="chip">ASE</span><span class="chip">Atomsk</span><span class="chip"><span data-l="en">Empirical potentials</span><span data-l="es">Potenciales empíricos</span></span></div></div>
+    <div class="tool-row"><span><span data-l="en">Machine learning</span><span data-l="es">Aprendizaje automático</span></span><div class="chips"><span class="chip">PyTorch</span><span class="chip">MACE</span><span class="chip">NequIP</span><span class="chip">UPET</span><span class="chip"><span data-l="en">CNN surrogates</span><span data-l="es">Modelos sustitutos con CNN</span></span></div></div>
+    <div class="tool-row"><span><span data-l="en">Programming</span><span data-l="es">Programación</span></span><div class="chips"><span class="chip">Python</span><span class="chip">C++</span><span class="chip">MATLAB</span><span class="chip">Bash / Linux</span><span class="chip">Git</span><span class="chip">Jupyter</span></div></div>
+    <div class="tool-row"><span><span data-l="en">Visualization</span><span data-l="es">Visualización</span></span><div class="chips"><span class="chip">OVITO</span><span class="chip">ParaView</span><span class="chip">VESTA</span><span class="chip">Inkscape</span></div></div>
+    <div class="tool-row"><span><span data-l="en">Computing</span><span data-l="es">Computación</span></span><div class="chips"><span class="chip">HPC (MareNostrum 5, MeluXina)</span><span class="chip">Google Cloud / Colab</span></div></div>
   </div>
 </section>
 
-<!-- =================== PUBLICATIONS =================== -->
+<!-- =================== PUBLICATIONS / PUBLICACIONES =================== -->
 <section class="view" id="view-publications" data-name="publications" hidden>
-  <h1 class="page-title">Publications</h1>
-  <p class="page-lede">Journal articles, conference proceedings, open datasets and thesis, newest first. Citations on <a href="https://scholar.google.com/citations?user=UXSOlDgAAAAJ&amp;hl=en">Google Scholar</a> and <a href="https://orcid.org/0000-0002-4839-7604">ORCID</a>.</p>
+  <h1 class="page-title"><span data-l="en">Publications</span><span data-l="es">Publicaciones</span></h1>
+  <p class="page-lede" data-l="en">Journal articles, conference proceedings, software, open datasets and thesis, newest first. Citations on <a href="https://scholar.google.com/citations?user=UXSOlDgAAAAJ&amp;hl=en">Google Scholar</a> and <a href="https://orcid.org/0000-0002-4839-7604">ORCID</a>.</p>
+  <p class="page-lede" data-l="es">Artículos, actas de congresos, software, datasets abiertos y tesis, del más reciente al más antiguo. Citas en <a href="https://scholar.google.com/citations?user=UXSOlDgAAAAJ&amp;hl=es">Google Scholar</a> y <a href="https://orcid.org/0000-0002-4839-7604">ORCID</a>.</p>
   <div class="counts" id="pub-counts"></div>
-  <p class="legend">* equal contribution · † corresponding author · my name is underlined</p>
+  <p class="legend" data-l="en">* equal contribution · † corresponding author · my name is underlined</p>
+  <p class="legend" data-l="es">* contribución igual · † autor de correspondencia · mi nombre aparece subrayado</p>
   <div id="pub-years"></div>
 </section>
 
 <!-- =================== CV =================== -->
 <section class="view" id="view-cv" data-name="cv" hidden>
-  <h1 class="page-title">Curriculum vitae</h1>
-  <p class="page-lede">Research positions, education, projects and talks.</p>
+  <h1 class="page-title"><span data-l="en">Curriculum vitae</span><span data-l="es">Currículum</span></h1>
+  <p class="page-lede" data-l="en">Research positions, education, projects and talks.</p>
+  <p class="page-lede" data-l="es">Puestos de investigación, formación, proyectos y congresos.</p>
 
-  <h2 class="section">Positions</h2>
-  <div class="cv-row"><div class="cv-date">Oct 2025 – now</div><div class="cv-what"><strong>Postdoctoral researcher</strong>, Nanostructures Physics Group, Universidad de Valladolid<span class="sub">Modelling hydrogen storage on 2D carbon platforms with machine-learning interatomic potentials.</span></div></div>
-  <div class="cv-row"><div class="cv-date">Sep 2020 – Aug 2025</div><div class="cv-what"><strong>Predoctoral researcher</strong>, Dpto. de Electricidad y Electrónica, Universidad de Valladolid<span class="sub">Multiscale modelling of the heteroepitaxial growth of Ge on Si (UVa predoctoral contract).</span></div></div>
-  <div class="cv-row"><div class="cv-date">Nov 2019 – Jul 2020</div><div class="cv-what"><strong>Research fellow</strong>, Dpto. de Electricidad y Electrónica, Universidad de Valladolid<span class="sub">Surface diffusion, island nucleation and interdiffusion during SiGe growth on Si (project TEC2017-86150-P).</span></div></div>
+  <h2 class="section"><span data-l="en">Positions</span><span data-l="es">Puestos</span></h2>
+  <div class="cv-row">
+    <div class="cv-date"><span data-l="en">Oct 2025 – now</span><span data-l="es">oct. 2025 – actualidad</span></div>
+    <div class="cv-what" data-l="en"><strong>Postdoctoral researcher</strong>, Nanostructures Physics Group, Universidad de Valladolid<span class="sub">Modelling hydrogen storage on 2D carbon platforms with machine-learning interatomic potentials.</span></div>
+    <div class="cv-what" data-l="es"><strong>Investigador postdoctoral</strong>, Grupo de Física de Nanoestructuras, Universidad de Valladolid<span class="sub">Modelado del almacenamiento de hidrógeno en plataformas de carbono 2D con potenciales interatómicos de aprendizaje automático.</span></div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date"><span data-l="en">Sep 2020 – Aug 2025</span><span data-l="es">sep. 2020 – ago. 2025</span></div>
+    <div class="cv-what" data-l="en"><strong>Predoctoral researcher</strong>, Dept. of Electricity and Electronics, Universidad de Valladolid<span class="sub">Multiscale modelling of the heteroepitaxial growth of Ge on Si (UVa predoctoral contract).</span></div>
+    <div class="cv-what" data-l="es"><strong>Investigador predoctoral</strong>, Dpto. de Electricidad y Electrónica, Universidad de Valladolid<span class="sub">Modelado multiescala del crecimiento heteroepitaxial de Ge sobre Si (contrato predoctoral UVa).</span></div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date"><span data-l="en">Nov 2019 – Jul 2020</span><span data-l="es">nov. 2019 – jul. 2020</span></div>
+    <div class="cv-what" data-l="en"><strong>Research fellow</strong>, Dept. of Electricity and Electronics, Universidad de Valladolid<span class="sub">Surface diffusion, island nucleation and interdiffusion during SiGe growth on Si (project TEC2017-86150-P).</span></div>
+    <div class="cv-what" data-l="es"><strong>Becario de investigación</strong>, Dpto. de Electricidad y Electrónica, Universidad de Valladolid<span class="sub">Difusión superficial, nucleación de islas e interdifusión durante el crecimiento de SiGe sobre Si (proyecto TEC2017-86150-P).</span></div>
+  </div>
 
-  <h2 class="section">Research stays</h2>
-  <div class="cv-row"><div class="cv-date">Apr – Sep 2023</div><div class="cv-what"><strong>Visiting PhD student</strong>, Dept. of Materials Science, Università di Milano-Bicocca (Italy)<span class="sub">Supervised by Prof. Francesco Montalenti. Convolutional neural networks in PyTorch for the surface evolution of strained films over large domains and long times.</span></div></div>
+  <h2 class="section"><span data-l="en">Research stays</span><span data-l="es">Estancias de investigación</span></h2>
+  <div class="cv-row">
+    <div class="cv-date"><span data-l="en">Apr – Sep 2023</span><span data-l="es">abr. – sep. 2023</span></div>
+    <div class="cv-what" data-l="en"><strong>Visiting PhD student</strong>, Dept. of Materials Science, Università di Milano-Bicocca (Italy)<span class="sub">Supervised by Prof. Francesco Montalenti. Convolutional neural networks in PyTorch for the surface evolution of strained films over large domains and long times.</span></div>
+    <div class="cv-what" data-l="es"><strong>Doctorando visitante</strong>, Dpto. de Ciencia de Materiales, Università di Milano-Bicocca (Italia)<span class="sub">Bajo la supervisión del profesor Francesco Montalenti. Redes neuronales convolucionales en PyTorch para la evolución superficial de capas tensionadas en dominios grandes y tiempos largos.</span></div>
+  </div>
 
-  <h2 class="section">Education</h2>
-  <div class="cv-row"><div class="cv-date">2020 – 2025</div><div class="cv-what"><strong>PhD in Physics</strong>, Universidad de Valladolid
-    <span class="sub">Thesis: <a href="https://uvadoc.uva.es/handle/10324/76343"><em>Multiscale modelling of Ge heteroepitaxy on Si</em></a>. Supervisors: Luis A. Marqués Cuesta and Lourdes Pelaz Montes. Committee: Anne Hemeryck, Giuseppe Fisicaro and Ruth Pinacho. Defended on 9 June 2025.</span>
-    <span class="honours"><span class="badge role">Cum Laude</span><span class="badge role">International Doctorate</span></span></div></div>
-  <div class="cv-row"><div class="cv-date">2018 – 2019</div><div class="cv-what"><strong>MSc in Nuclear Physics</strong>, Universidad Complutense de Madrid<span class="sub">Thesis on energy transport in optimized stellarators, supervised by Iván Calvo and José Luis Velasco (CIEMAT).</span></div></div>
-  <div class="cv-row"><div class="cv-date">2014 – 2018</div><div class="cv-what"><strong>BSc in Physics</strong>, Universidad de Valladolid<span class="sub">Thesis on modelling SiGe with empirical potentials, supervised by Iván Santos and Lourdes Pelaz.</span></div></div>
+  <h2 class="section"><span data-l="en">Education</span><span data-l="es">Formación</span></h2>
+  <div class="cv-row">
+    <div class="cv-date">2020 – 2025</div>
+    <div class="cv-what" data-l="en"><strong>PhD in Physics</strong>, Universidad de Valladolid
+      <span class="sub">Thesis: <a href="https://uvadoc.uva.es/handle/10324/76343"><em>Multiscale modelling of Ge heteroepitaxy on Si</em></a>. Supervisors: Luis A. Marqués Cuesta and Lourdes Pelaz Montes. Committee: Anne Hemeryck, Giuseppe Fisicaro and Ruth Pinacho. Defended on 9 June 2025.</span>
+      <span class="honours"><span class="badge role">Cum Laude</span><span class="badge role">International Doctorate</span></span></div>
+    <div class="cv-what" data-l="es"><strong>Doctorado en Física</strong>, Universidad de Valladolid
+      <span class="sub">Tesis: <a href="https://uvadoc.uva.es/handle/10324/76343"><em>Multiscale modelling of Ge heteroepitaxy on Si</em></a>. Directores: Luis A. Marqués Cuesta y Lourdes Pelaz Montes. Tribunal: Anne Hemeryck, Giuseppe Fisicaro y Ruth Pinacho. Defendida el 9 de junio de 2025.</span>
+      <span class="honours"><span class="badge role">Cum Laude</span><span class="badge role">Mención Internacional</span></span></div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date">2018 – 2019</div>
+    <div class="cv-what" data-l="en"><strong>MSc in Nuclear Physics</strong>, Universidad Complutense de Madrid<span class="sub">Thesis on energy transport in optimized stellarators, supervised by Iván Calvo and José Luis Velasco (CIEMAT).</span></div>
+    <div class="cv-what" data-l="es"><strong>Máster en Física Nuclear</strong>, Universidad Complutense de Madrid<span class="sub">Trabajo de fin de máster sobre transporte de energía en stellarators optimizados, dirigido por Iván Calvo y José Luis Velasco (CIEMAT).</span></div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date">2014 – 2018</div>
+    <div class="cv-what" data-l="en"><strong>BSc in Physics</strong>, Universidad de Valladolid<span class="sub">Thesis on modelling SiGe with empirical potentials, supervised by Iván Santos and Lourdes Pelaz.</span></div>
+    <div class="cv-what" data-l="es"><strong>Grado en Física</strong>, Universidad de Valladolid<span class="sub">Trabajo de fin de grado sobre el modelado de SiGe con potenciales empíricos, dirigido por Iván Santos y Lourdes Pelaz.</span></div>
+  </div>
 
-  <h2 class="section">Research projects</h2>
-  <div class="cv-row"><div class="cv-date">2025 – now</div><div class="cv-what"><strong>Green hydrogen production on single-atom catalysts and storage on nanohydride platforms</strong><span class="sub">Agencia Estatal de Investigación, FEDER / European Union</span></div></div>
-  <div class="cv-row"><div class="cv-date">2021 – 2024</div><div class="cv-what"><strong>Atomistic modeling of high energy irradiation in semiconductors</strong><span class="sub">PID2020-115118GB-I00, Agencia Estatal de Investigación</span></div></div>
-  <div class="cv-row"><div class="cv-date">2019 – 2020</div><div class="cv-what"><strong>Atomistic modeling of epitaxial growth mechanisms of SiGe</strong><span class="sub">TEC2017-86150-P, Ministerio de Ciencia e Innovación (research grant holder)</span></div></div>
-  <div class="cv-row"><div class="cv-date">HPC</div><div class="cv-what">Principal investigator of a RES allocation on MareNostrum 5 (2025–26) and project manager of a EuroHPC Benchmark Access project on MareNostrum 5 and MeluXina (2026).</div></div>
+  <h2 class="section"><span data-l="en">Research projects</span><span data-l="es">Proyectos de investigación</span></h2>
+  <div class="cv-row">
+    <div class="cv-date"><span data-l="en">2025 – now</span><span data-l="es">2025 – actualidad</span></div>
+    <div class="cv-what" data-l="en"><strong>Green hydrogen production on single-atom catalysts and storage on nanohydride platforms</strong><span class="sub">Agencia Estatal de Investigación, FEDER / European Union</span></div>
+    <div class="cv-what" data-l="es"><strong>Producción de hidrógeno verde en catalizadores de átomo único y almacenamiento en plataformas de nanohidruros</strong><span class="sub">Agencia Estatal de Investigación, FEDER / Unión Europea</span></div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date">2021 – 2024</div>
+    <div class="cv-what" data-l="en"><strong>Atomistic modeling of high energy irradiation in semiconductors</strong><span class="sub">PID2020-115118GB-I00, Agencia Estatal de Investigación</span></div>
+    <div class="cv-what" data-l="es"><strong>Modelado atomístico de la irradiación de alta energía en semiconductores</strong><span class="sub">PID2020-115118GB-I00, Agencia Estatal de Investigación</span></div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date">2019 – 2020</div>
+    <div class="cv-what" data-l="en"><strong>Atomistic modeling of epitaxial growth mechanisms of SiGe</strong><span class="sub">TEC2017-86150-P, Ministerio de Ciencia e Innovación (research grant holder)</span></div>
+    <div class="cv-what" data-l="es"><strong>Modelado atomístico de los mecanismos de crecimiento epitaxial de SiGe</strong><span class="sub">TEC2017-86150-P, Ministerio de Ciencia e Innovación (becario de investigación)</span></div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date">HPC</div>
+    <div class="cv-what" data-l="en">Principal investigator of a RES allocation on MareNostrum 5 (2025–26) and project manager of a EuroHPC Benchmark Access project on MareNostrum 5 and MeluXina (2026).</div>
+    <div class="cv-what" data-l="es">Investigador principal de una asignación de la RES en MareNostrum 5 (2025–26) y responsable de un proyecto EuroHPC Benchmark Access en MareNostrum 5 y MeluXina (2026).</div>
+  </div>
 
-  <h2 class="section">Conferences</h2>
-  <div class="cv-row"><div class="cv-date">May 2026</div><div class="cv-what"><span class="kind">poster</span><strong>AI for Advanced Materials (AI4AM) 2026</strong>, Madrid<span class="sub">Modelling hydrogen storage on 2D carbon platforms with universal MLIPs</span></div></div>
-  <div class="cv-row"><div class="cv-date">Apr 2026</div><div class="cv-what"><span class="kind">poster</span><strong>4th General Meeting of COST Action CA21101 (COSY)</strong>, Madrid<span class="sub">Machine-learning interatomic potentials for hydrogen adsorption/desorption on transition-metal–carbon platforms</span></div></div>
-  <div class="cv-row"><div class="cv-date">Jul 2024</div><div class="cv-what"><span class="kind oral">oral</span><strong>AI for Advanced Materials (AI4AM) 2024</strong>, Barcelona<span class="sub">A deep learning approach of surface elastic chemical potential for accelerating simulations in strained films</span></div></div>
-  <div class="cv-row"><div class="cv-date">May 2024</div><div class="cv-what"><span class="kind oral">oral</span><strong>E-MRS 2024 Spring Meeting</strong>, Strasbourg<span class="sub">Machine learning approach of surface elastic chemical potential for morphological evolution of strained films</span></div></div>
-  <div class="cv-row"><div class="cv-date">Jun 2023</div><div class="cv-what"><span class="kind">poster</span><strong>14th Spanish Conference on Electron Devices (CDE)</strong>, Valencia<span class="sub">Molecular dynamics study of stress relaxation mechanisms during Ge deposition on Si(100) 2×1 substrates</span></div></div>
-  <div class="cv-row"><div class="cv-date">Jul 2022</div><div class="cv-what"><span class="kind">poster</span><strong>22nd International Conference on Ion Beam Modification of Materials (IBMM)</strong>, Lisbon<span class="sub">Atomistic study of damage generated from low energy collective collisions in SiC</span></div></div>
-  <div class="cv-row"><div class="cv-date">Jun 2022</div><div class="cv-what"><span class="kind">poster</span><strong>II EsDUVA Meeting of Young Researchers</strong>, Valladolid<span class="sub">Characterization of the fundamental atomistic mechanisms of Ge heteroepitaxy on Si</span></div></div>
-  <div class="cv-row"><div class="cv-date">Nov 2018</div><div class="cv-what"><span class="kind">poster</span><strong>Spanish Conference on Electron Devices (CDE)</strong>, Salamanca<span class="sub">Modeling SiGe through classical molecular dynamics simulations: chasing an appropriate empirical potential</span></div></div>
+  <h2 class="section"><span data-l="en">Software and data</span><span data-l="es">Software y datos</span></h2>
+  <div class="cv-row">
+    <div class="cv-date">2026</div>
+    <div class="cv-what" data-l="en"><strong>2d-mlip-workflows</strong> (v0.1.0), <a href="https://doi.org/10.5281/zenodo.24516295">Zenodo</a> · <a href="https://github.com/luimaren/2d-mlip-workflows">GitHub</a><span class="sub">DFT dataset generation, fine-tuning of universal MLIPs and molecular dynamics of 2D carbon materials, with the curated DFT dataset of boron-graphdiyne. MIT license.</span></div>
+    <div class="cv-what" data-l="es"><strong>2d-mlip-workflows</strong> (v0.1.0), <a href="https://doi.org/10.5281/zenodo.24516295">Zenodo</a> · <a href="https://github.com/luimaren/2d-mlip-workflows">GitHub</a><span class="sub">Generación de datos DFT, ajuste fino de MLIPs universales y dinámica molecular de materiales de carbono 2D, con el dataset DFT curado del grafodiino de boro. Licencia MIT.</span></div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date">2024</div>
+    <div class="cv-what" data-l="en"><strong>Two open datasets on Materials Cloud</strong> for deep learning of the elastic energy of strained films (<a href="https://doi.org/10.24435/materialscloud:ta-fz">2024.10</a>, <a href="https://doi.org/10.24435/materialscloud:5r-9j">2024.59</a>).</div>
+    <div class="cv-what" data-l="es"><strong>Dos datasets abiertos en Materials Cloud</strong> para el aprendizaje profundo de la energía elástica de capas tensionadas (<a href="https://doi.org/10.24435/materialscloud:ta-fz">2024.10</a>, <a href="https://doi.org/10.24435/materialscloud:5r-9j">2024.59</a>).</div>
+  </div>
 
-  <h2 class="section">Teaching</h2>
-  <div class="cv-row"><div class="cv-date">2021 – 2024</div><div class="cv-what"><strong>Teaching assistant</strong>, Universidad de Valladolid (156 hours)
-    <ul>
-      <li>Digital Systems, BSc in Informatics Engineering: 30 h (2022/23) and 60 h (2023/24)</li>
-      <li>Signals and Systems, BSc in Physics: 36 h (2021/22)</li>
-      <li>Digital Electronics, BSc in Telecommunications Engineering: 30 h (2022/23)</li>
-    </ul></div></div>
+  <h2 class="section"><span data-l="en">Conferences</span><span data-l="es">Congresos</span></h2>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">May 2026</span><span data-l="es">mayo 2026</span></div><div class="cv-what"><span class="kind"><span data-l="en">poster</span><span data-l="es">póster</span></span><strong>AI for Advanced Materials (AI4AM) 2026</strong>, Madrid<span class="sub">Modelling hydrogen storage on 2D carbon platforms with universal MLIPs</span></div></div>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">Apr 2026</span><span data-l="es">abr. 2026</span></div><div class="cv-what"><span class="kind"><span data-l="en">poster</span><span data-l="es">póster</span></span><strong><span data-l="en">4th General Meeting of COST Action CA21101 (COSY)</span><span data-l="es">4.ª reunión general de la Acción COST CA21101 (COSY)</span></strong>, Madrid<span class="sub">Machine-learning interatomic potentials for hydrogen adsorption/desorption on transition-metal–carbon platforms</span></div></div>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">Jul 2024</span><span data-l="es">jul. 2024</span></div><div class="cv-what"><span class="kind oral">oral</span><strong>AI for Advanced Materials (AI4AM) 2024</strong>, Barcelona<span class="sub">A deep learning approach of surface elastic chemical potential for accelerating simulations in strained films</span></div></div>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">May 2024</span><span data-l="es">mayo 2024</span></div><div class="cv-what"><span class="kind oral">oral</span><strong>E-MRS 2024 Spring Meeting</strong>, <span data-l="en">Strasbourg</span><span data-l="es">Estrasburgo</span><span class="sub">Machine learning approach of surface elastic chemical potential for morphological evolution of strained films</span></div></div>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">Jun 2023</span><span data-l="es">jun. 2023</span></div><div class="cv-what"><span class="kind"><span data-l="en">poster</span><span data-l="es">póster</span></span><strong>14th Spanish Conference on Electron Devices (CDE)</strong>, Valencia<span class="sub">Molecular dynamics study of stress relaxation mechanisms during Ge deposition on Si(100) 2×1 substrates</span></div></div>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">Jul 2022</span><span data-l="es">jul. 2022</span></div><div class="cv-what"><span class="kind"><span data-l="en">poster</span><span data-l="es">póster</span></span><strong>22nd International Conference on Ion Beam Modification of Materials (IBMM)</strong>, <span data-l="en">Lisbon</span><span data-l="es">Lisboa</span><span class="sub">Atomistic study of damage generated from low energy collective collisions in SiC</span></div></div>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">Jun 2022</span><span data-l="es">jun. 2022</span></div><div class="cv-what"><span class="kind"><span data-l="en">poster</span><span data-l="es">póster</span></span><strong><span data-l="en">II EsDUVA Meeting of Young Researchers</span><span data-l="es">II Encuentro de Jóvenes Investigadores EsDUVA</span></strong>, Valladolid<span class="sub">Characterization of the fundamental atomistic mechanisms of Ge heteroepitaxy on Si</span></div></div>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">Nov 2018</span><span data-l="es">nov. 2018</span></div><div class="cv-what"><span class="kind"><span data-l="en">poster</span><span data-l="es">póster</span></span><strong>Spanish Conference on Electron Devices (CDE)</strong>, Salamanca<span class="sub">Modeling SiGe through classical molecular dynamics simulations: chasing an appropriate empirical potential</span></div></div>
 
-  <h2 class="section">Awards, networks and service</h2>
-  <div class="cv-row"><div class="cv-date">2020</div><div class="cv-what"><strong>Predoctoral contract</strong>, Universidad de Valladolid (competitive call), to carry out the PhD thesis.</div></div>
-  <div class="cv-row"><div class="cv-date">2026 – now</div><div class="cv-what"><strong>Member of COST Action CA21101</strong> “Confined molecular systems: from a new generation of materials to the stars” (<a href="https://cost-cosy.eu/">COSY</a>)</div></div>
-  <div class="cv-row"><div class="cv-date">2022 – 2025</div><div class="cv-what"><strong>Member of the Permanent Board</strong> of the Department of Electricity and Electronics, Universidad de Valladolid</div></div>
+  <h2 class="section"><span data-l="en">Teaching</span><span data-l="es">Docencia</span></h2>
+  <div class="cv-row">
+    <div class="cv-date">2021 – 2024</div>
+    <div class="cv-what" data-l="en"><strong>Teaching assistant</strong>, Universidad de Valladolid (156 hours)
+      <ul>
+        <li>Digital Systems, BSc in Informatics Engineering: 30 h (2022/23) and 60 h (2023/24)</li>
+        <li>Signals and Systems, BSc in Physics: 36 h (2021/22)</li>
+        <li>Digital Electronics, BSc in Telecommunications Engineering: 30 h (2022/23)</li>
+      </ul></div>
+    <div class="cv-what" data-l="es"><strong>Docencia universitaria</strong>, Universidad de Valladolid (156 horas)
+      <ul>
+        <li>Sistemas Digitales, Grado en Ingeniería Informática: 30 h (2022/23) y 60 h (2023/24)</li>
+        <li>Señales y Sistemas, Grado en Física: 36 h (2021/22)</li>
+        <li>Electrónica Digital, Grado en Ingeniería de Telecomunicación: 30 h (2022/23)</li>
+      </ul></div>
+  </div>
 
-  <h2 class="section">Languages</h2>
-  <div class="cv-row"><div class="cv-date">Spanish</div><div class="cv-what">Native</div></div>
-  <div class="cv-row"><div class="cv-date">English</div><div class="cv-what">Proficient (C1)</div></div>
-  <div class="cv-row"><div class="cv-date">Italian</div><div class="cv-what">Basic (A2)</div></div>
+  <h2 class="section"><span data-l="en">Awards, networks and service</span><span data-l="es">Premios, redes y gestión</span></h2>
+  <div class="cv-row">
+    <div class="cv-date">2020</div>
+    <div class="cv-what" data-l="en"><strong>Predoctoral contract</strong>, Universidad de Valladolid (competitive call), to carry out the PhD thesis.</div>
+    <div class="cv-what" data-l="es"><strong>Contrato predoctoral</strong>, Universidad de Valladolid (convocatoria competitiva), para realizar la tesis doctoral.</div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date"><span data-l="en">2026 – now</span><span data-l="es">2026 – actualidad</span></div>
+    <div class="cv-what" data-l="en"><strong>Member of COST Action CA21101</strong> “Confined molecular systems: from a new generation of materials to the stars” (<a href="https://cost-cosy.eu/">COSY</a>)</div>
+    <div class="cv-what" data-l="es"><strong>Miembro de la Acción COST CA21101</strong> «Confined molecular systems: from a new generation of materials to the stars» (<a href="https://cost-cosy.eu/">COSY</a>)</div>
+  </div>
+  <div class="cv-row">
+    <div class="cv-date">2022 – 2025</div>
+    <div class="cv-what" data-l="en"><strong>Member of the Permanent Board</strong> of the Department of Electricity and Electronics, Universidad de Valladolid</div>
+    <div class="cv-what" data-l="es"><strong>Miembro de la Comisión Permanente</strong> del Departamento de Electricidad y Electrónica, Universidad de Valladolid</div>
+  </div>
+
+  <h2 class="section"><span data-l="en">Languages</span><span data-l="es">Idiomas</span></h2>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">Spanish</span><span data-l="es">Español</span></div><div class="cv-what"><span data-l="en">Native</span><span data-l="es">Nativo</span></div></div>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">English</span><span data-l="es">Inglés</span></div><div class="cv-what"><span data-l="en">Proficient (C1)</span><span data-l="es">Avanzado (C1)</span></div></div>
+  <div class="cv-row"><div class="cv-date"><span data-l="en">Italian</span><span data-l="es">Italiano</span></div><div class="cv-what"><span data-l="en">Basic (A2)</span><span data-l="es">Básico (A2)</span></div></div>
 </section>
 
 </main>
 
 <footer>
   <span>© 2026 Luis Martín Encinar</span>
-  <span>Last updated: November 2026</span>
+  <span><span data-l="en">Last updated: November 2026</span><span data-l="es">Última actualización: noviembre de 2026</span></span>
 </footer>
 
 <script>
 /* ======================= EDIT HERE ======================= */
 const LINKS = [
-  { label: "Email", url: "mailto:luis.martin.encinar@uva.es" },
+  { label: "Email", label_es: "Correo", url: "mailto:luis.martin.encinar@uva.es" },
   { label: "Google Scholar", url: "https://scholar.google.com/citations?user=UXSOlDgAAAAJ&hl=en" },
   { label: "ORCID", url: "https://orcid.org/0000-0002-4839-7604" },
   { label: "GitHub", url: "https://github.com/luimaren" },
+  { label: "Zenodo", url: "https://doi.org/10.5281/zenodo.24516295" },
   { label: "LinkedIn", url: "https://www.linkedin.com/in/luis-mart%C3%ADn-92b64a179" },
-  { label: "UVa research portal", url: "https://portaldelaciencia.uva.es/investigadores/178681/detalle" },
-  { label: "Nanostructures Physics Group", url: "https://nanoestructuras.uva.es/" }
+  { label: "UVa research portal", label_es: "Portal de investigación UVa", url: "https://portaldelaciencia.uva.es/investigadores/178681/detalle" },
+  { label: "Nanostructures Physics Group", label_es: "Grupo de Física de Nanoestructuras", url: "https://nanoestructuras.uva.es/" }
 ];
 
 /* Publications. "me" = index of my name in authors; "equal" / "corr" = author indices.
-   type: journal | conference | dataset | thesis | prep (manuscript in preparation) */
+   type: journal | conference | software | dataset | thesis | prep (manuscript in preparation)
+   abs = English summary, abs_es = Spanish summary, venue_es = Spanish venue line (optional) */
 const PUBS = [
   {
-    id: "prep-umlip", type: "prep", motif: "hydrogen", seed: 17, badge: "In prep.",
+    id: "prep-umlip", type: "prep", motif: "hydrogen", seed: 17, badge: "In prep.", badge_es: "En prep.",
     title: "Evaluation and fine-tuning of universal machine learning interatomic potentials for transition-metal-doped carbon materials",
     authors: ["L. Martín-Encinar", "A. Castro", "E. Germán", "M. J. López"], me: 0,
-    venue: "Manuscript in preparation", roles: ["first author"]
+    venue: "Manuscript in preparation", venue_es: "Manuscrito en preparación", roles: ["first author"]
   },
   {
-    id: "prep-disl", type: "prep", motif: "dislocation", seed: 29, badge: "In prep.",
+    id: "prep-disl", type: "prep", motif: "dislocation", seed: 29, badge: "In prep.", badge_es: "En prep.",
     title: "Surface defect-driven dislocations in Ge coherently grown on Si: a classical molecular dynamics approach",
     authors: ["L. Martín-Encinar", "L. A. Marqués", "L. Pelaz"], me: 0,
-    venue: "Manuscript in preparation", roles: ["first author"]
+    venue: "Manuscript in preparation", venue_es: "Manuscrito en preparación", roles: ["first author"]
+  },
+  {
+    id: "zenodo2026", type: "software", year: 2026, selected: true, motif: "hydrogen", seed: 23, badge: "Zenodo",
+    title: "2d-mlip-workflows: DFT dataset generation, fine-tuning of universal machine-learning interatomic potentials and molecular dynamics of 2D carbon materials",
+    authors: ["L. Martín Encinar"], me: 0,
+    venue: "<em>Zenodo</em>, v0.1.0 (2026). Code and curated DFT dataset, MIT license",
+    venue_es: "<em>Zenodo</em>, v0.1.0 (2026). Código y dataset DFT curado, licencia MIT",
+    roles: [], oa: true,
+    doi: "10.5281/zenodo.24516295", code: "https://github.com/luimaren/2d-mlip-workflows",
+    abs: "Workflows and scripts that cover the whole chain from first-principles reference data to MLIP-driven simulations of 2D carbon materials, applied first to boron-graphdiyne (BGDY): ab initio MD with Quantum ESPRESSO, configuration selection with SOAP descriptors and farthest-point sampling, fine-tuning of universal MLIPs (MACE, NequIP, PET) with committee-based uncertainty, and large-scale NVT and NPT molecular dynamics with structural and vibrational analysis. The record also contains the curated DFT dataset of BGDY.",
+    abs_es: "Workflows y scripts que cubren toda la cadena, desde los datos de referencia de primeros principios hasta simulaciones con MLIPs de materiales de carbono 2D, aplicados primero al grafodiino de boro (BGDY): dinámica molecular ab initio con Quantum ESPRESSO, selección de configuraciones con descriptores SOAP y muestreo del punto más lejano, ajuste fino de MLIPs universales (MACE, NequIP, PET) con incertidumbre por comités, y dinámica molecular NVT y NPT a gran escala con análisis estructural y vibracional. El registro incluye también el dataset DFT curado del BGDY.",
+    bib: `@software{martin_encinar_2026_2dmlip,
+  author    = {Martín Encinar, Luis},
+  title     = {2d-mlip-workflows: DFT dataset generation, fine-tuning of universal
+               machine-learning interatomic potentials and molecular dynamics of
+               2D carbon materials},
+  version   = {v0.1.0},
+  publisher = {Zenodo},
+  year      = {2026},
+  doi       = {10.5281/zenodo.24516295},
+  url       = {https://doi.org/10.5281/zenodo.24516295}
+}`
   },
   {
     id: "apsusc2025", type: "journal", year: 2025, selected: true, motif: "dislocation", seed: 3, badge: "ApSusc",
@@ -481,6 +701,7 @@ const PUBS = [
     roles: ["first author", "corresponding author"], oa: true,
     doi: "10.1016/j.apsusc.2025.164547", arxiv: "2507.05082", pdf: "https://uvadoc.uva.es/handle/10324/77892",
     abs: "Classical molecular dynamics of Ge deposition on Si at 900–1000 K reproduces the main experimental features of the films: intermixing, critical thickness, dislocation types and surface morphology. Dislocations start in low-density amorphous pockets beneath valleys of the rough Ge surface. Atoms expelled from these pockets relieve stress and smooth the surface, and the pockets reorganize into dislocation half-loops whose threading arms travel along valleys and avoid islands, so the surface shape determines the resulting dislocation network.",
+    abs_es: "Simulaciones de dinámica molecular clásica del depósito de Ge sobre Si a 900–1000 K reproducen los principales rasgos experimentales de las capas: intermezcla, espesor crítico, tipos de dislocación y morfología superficial. Las dislocaciones nacen en bolsas amorfas de baja densidad bajo los valles de la superficie rugosa de Ge. Los átomos expulsados de esas bolsas relajan la tensión y suavizan la superficie, y las bolsas se reorganizan en semibucles de dislocación cuyos brazos avanzan por los valles y evitan las islas, de modo que la forma de la superficie determina la red de dislocaciones resultante.",
     bib: `@article{MartinEncinar2025ApSusc,
   author  = {Martín-Encinar, Luis and Marqués, Luis A. and Santos, Iván and Pelaz, Lourdes},
   title   = {Atomistic study of dislocation formation during Ge epitaxy on Si},
@@ -502,6 +723,7 @@ const PUBS = [
     doi: "10.1016/j.commatsci.2024.113657", arxiv: "2405.03049", pdf: "https://uvadoc.uva.es/handle/10324/77889",
     data: "https://doi.org/10.24435/materialscloud:ta-fz",
     abs: "A fully convolutional network is trained to predict the elastic energy density at the free surface of an undulated, stressed film, taking a Ge film under the ~4% compressive misfit of Si(001) as the test case. About 190,000 random profiles generated with Perlin noise are labelled with a semi-analytical Green's-function approximation. Training on the full dataset and on subsets quantifies how accuracy depends on the data, and the network is then used inside surface-diffusion simulations of island formation and coarsening.",
+    abs_es: "Se entrena una red totalmente convolucional para predecir la densidad de energía elástica en la superficie libre de una capa ondulada y tensionada, tomando como caso de prueba una capa de Ge con el desajuste compresivo de ~4 % del Si(001). Unos 190.000 perfiles aleatorios generados con ruido de Perlin se etiquetan con una aproximación semianalítica basada en funciones de Green. El entrenamiento con el conjunto completo y con subconjuntos cuantifica cómo depende la precisión de los datos, y la red se usa después en simulaciones de difusión superficial de formación y engrosamiento de islas.",
     bib: `@article{MartinEncinar2025CMS,
   author  = {Martín-Encinar, Luis and Lanzoni, Daniele and Fantasia, Andrea and Rovaris, Fabrizio and Bergamaschini, Roberto and Montalenti, Francesco},
   title   = {Quantitative analysis of the prediction performance of a Convolutional Neural Network evaluating the surface elastic energy of a strained film},
@@ -522,6 +744,7 @@ const PUBS = [
     roles: [], oa: true,
     doi: "10.1063/5.0221363", data: "https://doi.org/10.24435/materialscloud:5r-9j",
     abs: "A convolutional neural network is trained on a large set of randomized Ge film profiles paired with elastic energy densities computed by the finite element method. Plugged into continuum simulations of strained-film growth, the network replaces the FEM solver and keeps its accuracy over long time scales at a much lower cost.",
+    abs_es: "Se entrena una red neuronal convolucional con un gran conjunto de perfiles aleatorios de capas de Ge y sus densidades de energía elástica calculadas por el método de elementos finitos. Integrada en simulaciones continuas del crecimiento de capas tensionadas, la red sustituye al solver de elementos finitos y mantiene su precisión en escalas de tiempo largas con un coste mucho menor.",
     bib: `@article{Lanzoni2024APLML,
   author  = {Lanzoni, Daniele and Rovaris, Fabrizio and Martín-Encinar, Luis and Fantasia, Andrea and Bergamaschini, Roberto and Montalenti, Francesco},
   title   = {Accelerating simulations of strained-film growth by deep learning: Finite element method accuracy over long time scales},
@@ -541,6 +764,7 @@ const PUBS = [
     roles: ["first author", "corresponding author"], oa: true,
     doi: "10.1002/adts.202200848", pdf: "https://uvadoc.uva.es/handle/10324/58974",
     abs: "Surface diffusion and intermixing of Ge ad-atoms on Si(001) 2×1 are characterized with classical molecular dynamics, comparing several interatomic potentials, parametrizations and mixing rules. A new simulation scheme extracts the effective frequencies of diffusion and intermixing events despite the difficulties these heterosystems pose, both on bare Si and on Si covered with Ge layers.",
+    abs_es: "Se caracterizan la difusión superficial y la intermezcla de adátomos de Ge sobre Si(001) 2×1 con dinámica molecular clásica, comparando varios potenciales interatómicos, parametrizaciones y reglas de mezcla. Un nuevo esquema de simulación extrae las frecuencias efectivas de los eventos de difusión e intermezcla a pesar de las dificultades que plantean estos heterosistemas, tanto sobre Si desnudo como sobre Si cubierto de capas de Ge.",
     bib: `@article{MartinEncinar2023ATS,
   author  = {Martín-Encinar, Luis and Marqués, Luis Alberto and Santos, Iván and López, Pedro and Pelaz, Lourdes},
   title   = {Concurrent Characterization of Surface Diffusion and Intermixing of Ge on Si: A Classical Molecular Dynamics Study},
@@ -560,6 +784,7 @@ const PUBS = [
     roles: ["first author", "corresponding author"], oa: false,
     doi: "10.1109/CDE58627.2023.10339527", pdf: "https://www.ele.uva.es/~mmm/papers/2023_MartinEncinar_CDE23.pdf",
     abs: "Epitaxial growth of Ge films on Si(001) 2×1 is simulated with classical molecular dynamics at different temperatures, quantifying how intermixing, dislocation formation and surface islands each contribute to relaxing the film stress.",
+    abs_es: "Se simula con dinámica molecular clásica el crecimiento epitaxial de capas de Ge sobre Si(001) 2×1 a distintas temperaturas, cuantificando cuánto contribuyen la intermezcla, la formación de dislocaciones y las islas superficiales a relajar la tensión de la capa.",
     bib: `@inproceedings{MartinEncinar2023CDE,
   author    = {Martín-Encinar, Luis and Marqués, Luis A. and Aboy, María and López, Pedro and Santos, Iván and Pelaz, Lourdes},
   title     = {Molecular Dynamics Study of Stress Relaxation During Ge Deposition on Si(100) 2×1 Substrates},
@@ -578,6 +803,7 @@ const PUBS = [
     roles: [], oa: false,
     doi: "10.1109/CDE58627.2023.10339444",
     abs: "Ab initio calculations of P<sub>n</sub>V<sub>m</sub> (n = 1–6, m = 1, 2) clusters in crystalline Si give their formation energies, dipole moments and local vibrational modes. The results are used to discuss which complexes are most relevant in doping by epitaxial growth or ion implantation, and how they may behave under microwave annealing, a promising process for technology nodes beyond 3 nm.",
+    abs_es: "Cálculos ab initio de clusters P<sub>n</sub>V<sub>m</sub> (n = 1–6, m = 1, 2) en Si cristalino dan sus energías de formación, momentos dipolares y modos vibracionales locales. Con estos resultados se discute qué complejos son más relevantes en el dopado por crecimiento epitaxial o implantación iónica, y cómo pueden comportarse bajo recocido por microondas, un proceso prometedor para nodos tecnológicos más allá de los 3 nm.",
     bib: `@inproceedings{Santos2023CDE,
   author    = {Santos, Iván and Aboy, María and López, Pedro and Martín-Encinar, Luis and Marqués, Luis A. and Pelaz, Lourdes},
   title     = {First Principles Characterization of {P$_n$V$_m$} Clusters in Crystalline Silicon},
@@ -596,6 +822,7 @@ const PUBS = [
     roles: ["first author"], oa: true,
     doi: "10.1109/CDE.2018.8597030", pdf: "http://uvadoc.uva.es/handle/10324/33903",
     abs: "Several empirical potentials from the literature are tested on their ability to reproduce basic properties of Si, Ge and SiGe with classical molecular dynamics. The best compromise is then used to study the stability of the (100), (100)2×1 and (111) surfaces and to find the processing temperature range that avoids their structural degradation.",
+    abs_es: "Se evalúan varios potenciales empíricos de la literatura según su capacidad para reproducir propiedades básicas de Si, Ge y SiGe con dinámica molecular clásica. El mejor compromiso se usa después para estudiar la estabilidad de las superficies (100), (100)2×1 y (111) y encontrar el rango de temperaturas de procesado que evita su degradación estructural.",
     bib: `@inproceedings{Martin2018CDE,
   author    = {Martín, Luis and Santos, Iván and López, Pedro and Marqués, Luis A. and Aboy, María and Pelaz, Lourdes},
   title     = {Modeling SiGe through classical molecular dynamics simulations: chasing an appropriate empirical potential},
@@ -614,6 +841,7 @@ const PUBS = [
     roles: [], oa: true,
     doi: "10.24435/materialscloud:5r-9j",
     abs: "About 80,000 two-dimensional strained Ge film profiles on Si, each with the elastic energy density and strain field computed by the finite element method. Companion dataset of the APL Machine Learning paper.",
+    abs_es: "Unos 80.000 perfiles bidimensionales de capas tensionadas de Ge sobre Si, cada uno con la densidad de energía elástica y el campo de deformación calculados por elementos finitos. Dataset asociado al artículo de APL Machine Learning.",
     bib: `@misc{Lanzoni2024data,
   author    = {Lanzoni, Daniele and Rovaris, Fabrizio and Martín-Encinar, Luis and Fantasia, Andrea and Bergamaschini, Roberto and Montalenti, Francesco},
   title     = {A FEM dataset of Ge film profiles and elastic energies for machine learning approximation of strain state and morphological evolution},
@@ -631,6 +859,7 @@ const PUBS = [
     roles: ["first author"], oa: true,
     doi: "10.24435/materialscloud:ta-fz",
     abs: "Dataset and test cases (statics and dynamics) for a convolutional neural network that predicts the elastic contribution to the chemical potential at the surface of a 2D strained film from its profile. Companion dataset of the Computational Materials Science paper.",
+    abs_es: "Dataset y casos de prueba (estáticos y dinámicos) para una red neuronal convolucional que predice, a partir del perfil, la contribución elástica al potencial químico en la superficie de una capa tensionada 2D. Dataset asociado al artículo de Computational Materials Science.",
     bib: `@misc{MartinEncinar2024data,
   author    = {Martín-Encinar, Luis and Lanzoni, Daniele and Fantasia, Andrea and Rovaris, Fabrizio and Bergamaschini, Roberto and Montalenti, Francesco},
   title     = {Deep learning of surface elastic chemical potential in strained films: from statics to dynamics},
@@ -641,13 +870,15 @@ const PUBS = [
 }`
   },
   {
-    id: "phd2025", type: "thesis", year: 2025, motif: "thesis", seed: 13, badge: "PhD",
+    id: "phd2025", type: "thesis", year: 2025, motif: "thesis", seed: 13, badge: "PhD", badge_es: "Tesis",
     title: "Multiscale modelling of Ge heteroepitaxy on Si",
     authors: ["L. Martín Encinar"], me: 0,
     venue: "PhD thesis, <em>Universidad de Valladolid</em> (2025). Supervisors: L. A. Marqués and L. Pelaz",
+    venue_es: "Tesis doctoral, <em>Universidad de Valladolid</em> (2025). Directores: L. A. Marqués y L. Pelaz",
     roles: ["Cum Laude", "International Doctorate"], oa: true,
     url: "https://uvadoc.uva.es/handle/10324/76343",
     abs: "A multiscale framework for the heteroepitaxial growth of pure Ge and high-Ge SiGe layers on Si, combining ab initio calculations and classical molecular dynamics with continuum models accelerated by neural networks.",
+    abs_es: "Marco multiescala para el crecimiento heteroepitaxial de capas de Ge puro y de SiGe rico en Ge sobre Si, que combina cálculos ab initio y dinámica molecular clásica con modelos continuos acelerados mediante redes neuronales.",
     bib: `@phdthesis{MartinEncinar2025PhD,
   author = {Martín Encinar, Luis},
   title  = {Multiscale modelling of Ge heteroepitaxy on Si},
@@ -659,7 +890,23 @@ const PUBS = [
 ];
 /* ===================== END OF EDIT AREA ===================== */
 
-const TYPE_LABEL = { journal: "Journal articles", conference: "Conference papers", dataset: "Open datasets", thesis: "PhD thesis", prep: "In preparation" };
+/* Interface words in both languages */
+const UI = {
+  en: {
+    types: { journal: "Journal articles", conference: "Conference papers", software: "Software", dataset: "Open datasets", thesis: "PhD thesis", prep: "In preparation" },
+    prepGroup: "In prep.", abs: "Abs", bib: "Bib", code: "Code", data: "Data", copy: "Copy", copied: "Copied", copyFail: "Select and copy",
+    oa: "open access",
+    roles: { "first author": "first author", "co-first author": "co-first author", "corresponding author": "corresponding author", "Cum Laude": "Cum Laude", "International Doctorate": "International Doctorate" }
+  },
+  es: {
+    types: { journal: "Artículos", conference: "Actas de congresos", software: "Software", dataset: "Datasets abiertos", thesis: "Tesis doctoral", prep: "En preparación" },
+    prepGroup: "En prep.", abs: "Resumen", bib: "Bib", code: "Código", data: "Datos", copy: "Copiar", copied: "Copiado", copyFail: "Selecciona y copia",
+    oa: "acceso abierto",
+    roles: { "first author": "primer autor", "co-first author": "primer autor (compartido)", "corresponding author": "autor de correspondencia", "Cum Laude": "Cum Laude", "International Doctorate": "Mención Internacional" }
+  }
+};
+function lang() { return document.documentElement.getAttribute("data-lang") === "es" ? "es" : "en"; }
+function t() { return UI[lang()]; }
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
@@ -674,48 +921,54 @@ function authorsHTML(p) {
 }
 
 function pubHTML(p, prefix) {
+  const T = t(), es = lang() === "es";
   const uid = prefix + "-" + p.id;
+  const abs = es && p.abs_es ? p.abs_es : p.abs;
+  const venue = es && p.venue_es ? p.venue_es : p.venue;
+  const badge = es && p.badge_es ? p.badge_es : p.badge;
   const links = [];
-  if (p.abs) links.push(`<button class="btn" type="button" aria-expanded="false" aria-controls="${uid}-abs" data-toggle="${uid}-abs">Abs</button>`);
-  if (p.bib) links.push(`<button class="btn" type="button" aria-expanded="false" aria-controls="${uid}-bib" data-toggle="${uid}-bib">Bib</button>`);
+  if (abs) links.push(`<button class="btn" type="button" aria-expanded="false" aria-controls="${uid}-abs" data-toggle="${uid}-abs">${T.abs}</button>`);
+  if (p.bib) links.push(`<button class="btn" type="button" aria-expanded="false" aria-controls="${uid}-bib" data-toggle="${uid}-bib">${T.bib}</button>`);
   if (p.doi) links.push(`<a class="btn" href="https://doi.org/${esc(p.doi)}">DOI</a>`);
   if (p.url) links.push(`<a class="btn" href="${esc(p.url)}">UVaDOC</a>`);
+  if (p.code) links.push(`<a class="btn" href="${esc(p.code)}">${T.code}</a>`);
   if (p.arxiv) links.push(`<a class="btn" href="https://arxiv.org/abs/${esc(p.arxiv)}">arXiv</a>`);
   if (p.pdf) links.push(`<a class="btn" href="${esc(p.pdf)}">PDF</a>`);
-  if (p.data) links.push(`<a class="btn" href="${esc(p.data)}">Data</a>`);
-  const badges = (p.roles || []).map(r => `<span class="badge role">${esc(r)}</span>`);
-  if (p.oa) badges.push(`<span class="badge oa">open access</span>`);
+  if (p.data) links.push(`<a class="btn" href="${esc(p.data)}">${T.data}</a>`);
+  const badges = (p.roles || []).map(r => `<span class="badge role">${esc(T.roles[r] || r)}</span>`);
+  if (p.oa) badges.push(`<span class="badge oa">${T.oa}</span>`);
   return `<li class="pub" id="${uid}">
     <div class="thumb-wrap">
       <canvas class="thumb" data-motif="${p.motif}" data-seed="${p.seed}" aria-hidden="true"></canvas>
-      <span class="venue-badge${p.type === "prep" ? " prep" : ""}">${esc(p.badge)}</span>
+      <span class="venue-badge${p.type === "prep" ? " prep" : ""}">${esc(badge)}</span>
     </div>
     <div>
       <div class="pub-title">${p.title.replace("PnVm", "P<sub>n</sub>V<sub>m</sub>")}</div>
       <div class="pub-authors">${authorsHTML(p)}</div>
-      <div class="pub-venue">${p.venue}</div>
+      <div class="pub-venue">${venue}</div>
       ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}
       ${links.length ? `<div class="pub-links">${links.join("")}</div>` : ""}
-      ${p.abs ? `<div class="pub-abs" id="${uid}-abs" hidden>${p.abs}</div>` : ""}
-      ${p.bib ? `<div class="pub-bib" id="${uid}-bib" hidden><pre>${esc(p.bib)}</pre><button class="btn copy" type="button" data-copy="${uid}-bib">Copy</button></div>` : ""}
+      ${abs ? `<div class="pub-abs" id="${uid}-abs" hidden>${abs}</div>` : ""}
+      ${p.bib ? `<div class="pub-bib" id="${uid}-bib" hidden><pre>${esc(p.bib)}</pre><button class="btn copy" type="button" data-copy="${uid}-bib">${T.copy}</button></div>` : ""}
     </div>
   </li>`;
 }
 
 function renderPubs() {
+  const T = t();
   document.getElementById("selected-pubs").innerHTML =
     PUBS.filter(p => p.selected).map(p => pubHTML(p, "sel")).join("");
 
   const counts = {};
   PUBS.forEach(p => counts[p.type] = (counts[p.type] || 0) + 1);
-  document.getElementById("pub-counts").innerHTML = ["journal", "conference", "dataset", "thesis", "prep"]
-    .filter(t => counts[t])
-    .map(t => `<div class="count"><b>${counts[t]}</b>${TYPE_LABEL[t]}</div>`).join("");
+  document.getElementById("pub-counts").innerHTML = ["journal", "conference", "software", "dataset", "thesis", "prep"]
+    .filter(k => counts[k])
+    .map(k => `<div class="count"><b>${counts[k]}</b>${T.types[k]}</div>`).join("");
 
-  const order = { journal: 0, conference: 1, dataset: 2, thesis: 3 };
+  const order = { journal: 0, conference: 1, software: 2, dataset: 3, thesis: 4 };
   const groups = [];
   const prep = PUBS.filter(p => p.type === "prep");
-  if (prep.length) groups.push({ label: "In prep.", small: true, items: prep });
+  if (prep.length) groups.push({ label: T.prepGroup, small: true, items: prep });
   [...new Set(PUBS.filter(p => p.year).map(p => p.year))].sort((a, b) => b - a).forEach(y => {
     groups.push({ label: y, items: PUBS.filter(p => p.year === y).sort((a, b) => order[a.type] - order[b.type]) });
   });
@@ -725,12 +978,26 @@ function renderPubs() {
 }
 
 function renderLinks() {
+  const es = lang() === "es";
   document.getElementById("links").innerHTML = LINKS.filter(l => l.url)
-    .map(l => `<a class="link-chip" href="${esc(l.url)}">${esc(l.label)}</a>`).join("");
+    .map(l => `<a class="link-chip" href="${esc(l.url)}">${esc(es && l.label_es ? l.label_es : l.label)}</a>`).join("");
+}
+
+/* ---------- language switch ---------- */
+function setLang(l, save) {
+  document.documentElement.setAttribute("data-lang", l);
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-set-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setLang === l)));
+  if (save) { try { localStorage.setItem("lang", l); } catch (e) {} }
+  renderPubs();
+  renderLinks();
+  drawAll();
 }
 
 /* ---------- interactions ---------- */
 document.addEventListener("click", e => {
+  const lb = e.target.closest("[data-set-lang]");
+  if (lb) { setLang(lb.dataset.setLang, true); return; }
   const tog = e.target.closest("[data-toggle]");
   if (tog) {
     const box = document.getElementById(tog.dataset.toggle);
@@ -741,8 +1008,9 @@ document.addEventListener("click", e => {
   }
   const cp = e.target.closest("[data-copy]");
   if (cp) {
+    const T = t();
     const text = document.querySelector("#" + cp.dataset.copy + " pre").textContent;
-    const done = ok => { cp.textContent = ok ? "Copied" : "Select and copy"; setTimeout(() => cp.textContent = "Copy", 1600); };
+    const done = ok => { cp.textContent = ok ? T.copied : T.copyFail; setTimeout(() => cp.textContent = T.copy, 1600); };
     try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
     return;
   }
@@ -773,7 +1041,7 @@ window.addEventListener("hashchange", route);
 /* ---------- illustrations (canvas) ---------- */
 function rng(seed) {
   let a = seed >>> 0;
-  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; };
 }
 function colors() {
   const cs = getComputedStyle(document.documentElement);
@@ -860,10 +1128,10 @@ const MOTIFS = {
     const n = 120, base = h * 0.78;
     ctx.fillStyle = C.si; ctx.fillRect(0, base, w, h);
     const k = 3 + Math.floor(R() * 2), ph = R() * 6;
-    const prof = (x, t) => base - h * (0.08 + t * 0.06) - h * 0.32 * t * Math.max(0, Math.sin(k * x + ph)) ** (1.5 + 2 * (1 - t));
-    [0.25, 0.6, 1].forEach((t, idx) => {
+    const prof = (x, tt) => base - h * (0.08 + tt * 0.06) - h * 0.32 * tt * Math.max(0, Math.sin(k * x + ph)) ** (1.5 + 2 * (1 - tt));
+    [0.25, 0.6, 1].forEach((tt, idx) => {
       ctx.beginPath(); ctx.moveTo(0, base);
-      for (let i = 0; i <= n; i++) ctx.lineTo(i / n * w, prof(i / n * 2 * Math.PI, t));
+      for (let i = 0; i <= n; i++) ctx.lineTo(i / n * w, prof(i / n * 2 * Math.PI, tt));
       ctx.lineTo(w, base); ctx.closePath();
       if (idx === 2) { ctx.globalAlpha = 0.9; ctx.fillStyle = C.ge; ctx.fill(); ctx.globalAlpha = 1; }
       else { ctx.setLineDash([4, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
@@ -936,7 +1204,7 @@ const MOTIFS = {
       const ox = i * pw, oy = j * ph, base = oy + ph * 0.78, a = ph * 0.22;
       const k1 = 1 + R() * 3, k2 = 4 + R() * 5, p1 = R() * 6, p2 = R() * 6;
       ctx.beginPath(); ctx.moveTo(ox + 4, base + a * 0.4);
-      for (let t = 0; t <= 30; t++) { const x = t / 30; ctx.lineTo(ox + 4 + x * (pw - 8), base - a * (0.6 * Math.sin(k1 * x * 6.28 + p1) + 0.4 * Math.sin(k2 * x * 6.28 + p2)) - a * 0.6); }
+      for (let s = 0; s <= 30; s++) { const x = s / 30; ctx.lineTo(ox + 4 + x * (pw - 8), base - a * (0.6 * Math.sin(k1 * x * 6.28 + p1) + 0.4 * Math.sin(k2 * x * 6.28 + p2)) - a * 0.6); }
       ctx.lineTo(ox + pw - 4, base + a * 0.4); ctx.closePath();
       ctx.fillStyle = (i + j) % 2 ? C.ge : C.si; ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
     }
@@ -978,8 +1246,7 @@ window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll); } catch (e) {}
 new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
 
-renderPubs();
-renderLinks();
+setLang(lang(), false);
 route();
 </script>
 </body>
